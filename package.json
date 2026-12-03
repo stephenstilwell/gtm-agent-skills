@@ -1,0 +1,11 @@
+{
+  "name": "gtm-agent-skills",
+  "private": true,
+  "version": "0.1.0",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test",
+    "demo": "node examples/demo.mjs"
+  }
+}

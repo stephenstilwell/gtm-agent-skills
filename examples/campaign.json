@@ -1,0 +1,63 @@
+{
+  "qualification": {
+    "policy": {
+      "version":"example-1",
+      "threshold":70,
+      "gates":[{"id":"territory", "field":"market", "op":"eq", "value":"US"}],
+      "weights":[{"id":"size", "field":"employees", "op":"gte", "value":100, "points":70}, {"id":"model", "field":"model", "op":"eq", "value":"SaaS", "points":30}]
+    },
+    "accounts":[
+      {"id":"alder", "facts":{"market":{"value":"US","evidenceRef":"crm/alder"},"employees":{"value":130,"evidenceRef":"crm/alder"}}},
+      {"id":"birch", "facts":{"market":{"value":"US","evidenceRef":"crm/birch"},"employees":{"value":190,"evidenceRef":"crm/birch"}}},
+      {"id":"cedar", "facts":{"market":{"value":"US","evidenceRef":"crm/cedar"},"employees":{"value":150,"evidenceRef":"crm/cedar"}}},
+      {"id":"elm", "facts":{"market":{"value":"US","evidenceRef":"crm/elm"},"model":{"value":"SaaS","evidenceRef":"crm/elm"}}}
+    ]
+  },
+  "enrichment": {
+    "budgetMinor":100,
+    "providers":[{"id":"sample-directory","maxCostMinor":20},{"id":"sample-fallback","maxCostMinor":40}],
+    "attempts":[
+      {"id":"a1","contactId":"p1","provider":"sample-directory","status":"verified","costMinor":20,"email":"ava@alder.example","evidenceRef":"verify/a1"},
+      {"id":"a2","contactId":"p2","provider":"sample-directory","status":"verified","costMinor":20,"email":"bo@birch.example","evidenceRef":"verify/a2"},
+      {"id":"a3","contactId":"p3","provider":"sample-directory","status":"verified","costMinor":20,"email":"cam@cedar.example","evidenceRef":"verify/a3"}
+    ]
+  },
+  "signals": {
+    "asOf":"2026-12-03",
+    "windowsDays":{"hiring":30},
+    "events":[
+      {"accountId":"alder","type":"hiring","eventKey":"AL-100","happenedOn":"2026-11-24","observedOn":"2026-11-25","sourceUrl":"https://alder.example/jobs/100","evidence":"Alder opened a role focused on CRM data quality."},
+      {"accountId":"alder","type":"hiring","eventKey":"AL-100","happenedOn":"2026-11-24","observedOn":"2026-11-27","sourceUrl":"https://feed.example/jobs/AL-100","evidence":"Alder posted a CRM data quality role."},
+      {"accountId":"birch","type":"hiring","eventKey":"BI-200","happenedOn":"2026-11-28","observedOn":"2026-11-29","sourceUrl":"https://birch.example/jobs/200","evidence":"Birch opened a role focused on sales operations."},
+      {"accountId":"cedar","type":"hiring","eventKey":"CE-300","happenedOn":"2026-12-01","observedOn":"2026-12-02","sourceUrl":"https://cedar.example/jobs/300","evidence":"Cedar opened a role focused on sales systems."},
+      {"accountId":"cedar","type":"hiring","eventKey":"CE-100","happenedOn":"2026-10-15","observedOn":"2026-10-16","sourceUrl":"https://cedar.example/jobs/100","evidence":"Cedar opened a role focused on account planning."}
+    ]
+  },
+  "outbound": {
+    "asOf":"2026-12-03",
+    "campaign":{"id":"pipeline-pilot","holdoutPercent":45,"perAccount":1,"maxSuppressionAgeDays":1,"subject":"CRM data quality at {{company}}","body":"Hi {{firstName}},\n\n{{personalization}} We help revenue ops teams review pipeline data quality. Would a sample audit be useful?"},
+    "suppression":{"observedOn":"2026-12-03","accountIds":[],"contactIds":[],"emails":["cam@cedar.example"]},
+    "fields":{
+      "p1":{"firstName":"Ava","company":"Alder","policyEligible":true},
+      "p2":{"firstName":"Bo","company":"Birch","policyEligible":true},
+      "p3":{"firstName":"Cam","company":"Cedar","policyEligible":true}
+    }
+  },
+  "crm": {
+    "target":{"system":"hubspot","portalId":"demo","objectType":"contacts"},
+    "ownedFields":["jobtitle"],
+    "snapshot":[{"recordId":"demo-001","values":{"jobtitle":"Director of Operations"}},{"recordId":"demo-002","values":{"jobtitle":"Head of Operations"}}],
+    "contactRecords":{"p1":"demo-001","p2":"demo-002"},
+    "expectedTitles":{"p1":"Director of Operations","p2":"VP Operations"}
+  },
+  "pipeline": {
+    "asOf":"2026-12-03",
+    "stages":[{"pipelineId":"sales","stageId":"evaluation","state":"open","maxAgeDays":30},{"pipelineId":"sales","stageId":"closed","state":"won"}],
+    "deals":[
+      {"id":"d1","pipelineId":"sales","stageId":"evaluation","stageEnteredOn":"2026-10-20","closeOn":"2026-11-30","ownerId":"seller-1","nextStep":null,"currency":"USD","amountMinor":500000},
+      {"id":"d2","pipelineId":"sales","stageId":"evaluation","stageEnteredOn":"2026-11-25","closeOn":"2026-12-10","ownerId":"seller-2","nextStep":"Schedule finance review","currency":"EUR","amountMinor":300000},
+      {"id":"d3","pipelineId":"sales","stageId":"closed","currency":"USD","amountMinor":200000},
+      {"id":"d4","pipelineId":"sales","stageId":"retired"}
+    ]
+  }
+}

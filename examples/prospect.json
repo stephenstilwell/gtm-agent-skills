@@ -1,0 +1,20 @@
+{
+  "accounts": [
+    {"id":"alder", "domain":"alder.example"},
+    {"id":"birch", "domain":"birch.example"},
+    {"id":"cedar", "domain":"cedar.example"},
+    {"id":"elm", "domain":"elm.example"}
+  ],
+  "roles": [
+    {"id":"leader", "titles":["VP Revenue Operations", "Head of Revenue Operations"]},
+    {"id":"operator", "titles":["Revenue Operations Manager"]}
+  ],
+  "candidates": [
+    {"id":"p1", "accountDomain":"www.alder.example", "title":"VP Revenue Operations", "sourceUrl":"https://alder.example/team/ava"},
+    {"id":"p2", "accountDomain":"birch.example", "title":"Head of Revenue Operations", "sourceUrl":"https://birch.example/team/bo"},
+    {"id":"p3", "accountDomain":"cedar.example", "title":"Revenue Operations Manager", "sourceUrl":"https://cedar.example/team/cam"},
+    {"id":"p4", "accountDomain":"alder.example", "title":"Revenue Operations Manager", "sourceUrl":"https://alder.example/team/dee"},
+    {"id":"p5", "accountDomain":"elm.example", "title":"Finance Director", "sourceUrl":"https://elm.example/team/eve"}
+  ],
+  "perAccount": 1
+}
