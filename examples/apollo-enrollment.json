@@ -1,0 +1,24 @@
+{
+  "asOf":"2026-12-03T15:00:00Z",
+  "target":{"workspaceId":"example-workspace","campaignId":"revops-pilot","sequenceId":"sequence-1","mailboxId":"sender-1","batchSize":20,"maxSnapshotAgeMinutes":15},
+  "outbound":{
+    "campaignId":"revops-pilot",
+    "assignments":[{"accountId":"alder","group":"treatment"},{"accountId":"birch","group":"holdout"},{"accountId":"cedar","group":"treatment"},{"accountId":"elm","group":"treatment"}],
+    "drafts":[
+      {"contactId":"p1","accountId":"alder","email":"ava@alder.example","subject":"CRM data quality","body":"Would a sample audit be useful?"},
+      {"contactId":"p2","accountId":"birch","email":"bo@birch.example","subject":"CRM data quality","body":"Would a sample audit be useful?"},
+      {"contactId":"p3","accountId":"cedar","email":"cam@cedar.example","subject":"CRM data quality","body":"Would a sample audit be useful?"},
+      {"contactId":"p4","accountId":"elm","email":"dee@elm.example","subject":"CRM data quality","body":"Would a sample audit be useful?"}
+    ]
+  },
+  "snapshot":{
+    "workspaceId":"example-workspace","observedAt":"2026-12-03T14:55:00Z",
+    "suppression":{"accountIds":[],"contactIds":[],"emails":["CAM@cedar.example"]},
+    "contacts":[
+      {"id":"apollo-1","email":"ava@alder.example","emailStatus":"verified","blocked":false,"memberships":[]},
+      {"id":"apollo-2","email":"bo@birch.example","emailStatus":"verified","blocked":false,"memberships":[]},
+      {"id":"apollo-3","email":"cam@cedar.example","emailStatus":"verified","blocked":false,"memberships":[]},
+      {"id":"apollo-4","email":"dee@elm.example","emailStatus":"verified","blocked":false,"memberships":[{"sequenceId":"sequence-1","status":"finished"}]}
+    ]
+  }
+}

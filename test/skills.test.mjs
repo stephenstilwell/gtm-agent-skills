@@ -10,11 +10,12 @@ import { search } from '../.agents/skills/prospect-accounts/scripts/apollo-searc
 const scripts = new URL('../.agents/skills/', import.meta.url);
 const fixture = name => JSON.parse(readFileSync(new URL(`../examples/${name}.json`, import.meta.url), 'utf8'));
 
-function run(skill, input, failure) {
+function run(skill, input, failure, files = {}) {
   const directory = mkdtempSync(join(tmpdir(), 'gtm-agent-skills-test-'));
   try {
     const inputPath = join(directory, 'input.json');
     writeFileSync(inputPath, `\uFEFF${JSON.stringify(input)}`);
+    for (const [name, contents] of Object.entries(files)) writeFileSync(join(directory, name), contents);
     const path = fileURLToPath(new URL(`${skill}/scripts/run.mjs`, scripts));
     const result = spawnSync(process.execPath, [path, inputPath], { encoding: 'utf8', cwd: directory });
     if (failure) {
@@ -32,7 +33,7 @@ function run(skill, input, failure) {
 
 test('skills are discoverable and their local references exist', () => {
   const folders = readdirSync(scripts, { withFileTypes: true }).filter(item => item.isDirectory());
-  assert.ok(folders.length >= 7);
+  assert.ok(folders.length >= 10);
   for (const { name } of folders) {
     const directory = new URL(`${name}/`, scripts);
     const skill = readFileSync(new URL('SKILL.md', directory), 'utf8').replace(/\r\n/g, '\n');
@@ -168,7 +169,7 @@ test('pipeline auditing counts exposure once while preserving distinct currencie
   assert.deepEqual(result.owners, [{ ownerId: 'seller-1', dealIds: ['d1'] }]);
 });
 
-test('the demo chains every skill with synthetic inputs and reconciles CRM replay', () => {
+test('the campaign demo joins synthetic inputs and reconciles CRM replay', () => {
   const path = fileURLToPath(new URL('../examples/demo.mjs', import.meta.url));
   const result = spawnSync(process.execPath, [path], { encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr);
@@ -185,4 +186,109 @@ test('the demo chains every skill with synthetic inputs and reconciles CRM repla
   assert.equal(output.crm.plan.plannedRecords, 1);
   assert.equal(output.crm.replay.plannedRecords, 0);
   assert.equal(output.pipeline.flaggedDeals, 1);
+});
+
+test('the Clay benchmark reports paired gains, losses, and separate usage metrics', () => {
+  const directory = new URL('../examples/clay-waterfall/', import.meta.url);
+  const assets = Object.fromEntries(['current.csv', 'candidate.csv'].map(name => [name, readFileSync(new URL(name, directory))]));
+  const result = run('benchmark-clay-waterfalls', fixture('clay-waterfall/benchmark'), undefined, assets);
+  assert.deepEqual(result.comparisons[0], {
+    id: 'candidate', gainedVerified: ['lead-03', 'lead-04'], lostVerified: ['lead-02'], unresolvedPairs: [], comparableRows: 4,
+  });
+  assert.equal(result.variants[0].coverage.decision, 'missed');
+  assert.equal(result.variants[1].coverage.decision, 'met');
+  assert.equal(result.variants[1].dataCreditsPerVerified, 3);
+  assert.equal(result.variants[1].actionsPerVerified, 10 / 3);
+});
+
+test('Clay export blanks and missing rows preserve coverage uncertainty', () => {
+  const directory = new URL('../examples/clay-waterfall/', import.meta.url);
+  const current = readFileSync(new URL('current.csv', directory));
+  const candidate = '\uFEFFrow_id,outcome,notes\r\nlead-01,verified,"a, b\r\nc ""quoted"""\r\nlead-03,,blank\r\nlead-04,verified,ok';
+  const config = fixture('clay-waterfall/benchmark');
+  const files = { 'current.csv': current, 'candidate.csv': candidate };
+  const result = run('benchmark-clay-waterfalls', config, undefined, files);
+  assert.deepEqual(result.variants[1].coverage, { lower: 0.5, upper: 1, decision: 'inconclusive' });
+  assert.equal(result.variants[1].missingRows, 1);
+  assert.equal(result.variants[1].dataCreditsPerVerified, null);
+  assert.deepEqual(result.comparisons[0].gainedVerified, ['lead-04']);
+  assert.deepEqual(result.comparisons[0].unresolvedPairs, ['lead-02', 'lead-03']);
+  run('benchmark-clay-waterfalls', config, /Duplicate CSV row ID/, { ...files, 'candidate.csv': `${candidate}\r\nlead-04,no_match,repeat` });
+  run('benchmark-clay-waterfalls', config, /outside the cohort/, { ...files, 'candidate.csv': `${candidate}\r\nextra,no_match,extra` });
+});
+
+test('Apollo stages only a treatment draft with a clear, verified saved-contact match', () => {
+  const input = fixture('apollo-enrollment');
+  const result = run('stage-apollo-enrollment', input);
+  assert.deepEqual(result.metrics, { drafts: 4, ready: 1, skipped: 3 });
+  assert.deepEqual(result.skipped.map(item => item.reason), ['holdout', 'suppressed', 'already_in_target_sequence']);
+  assert.deepEqual(result.batches[0].request, {
+    method: 'POST', path: '/api/v1/emailer_campaigns/sequence-1/add_contact_ids',
+    query: { emailer_campaign_id: 'sequence-1', contact_ids: ['apollo-1'], send_email_from_email_account_id: 'sender-1', status: 'paused' },
+  });
+  run('stage-apollo-enrollment', { ...input, asOf: '2026-12-03T16:00:00Z' }, /current Apollo and suppression/);
+  run('stage-apollo-enrollment', { ...input, target: { ...input.target, workspaceId: 'another' } }, /does not match target/);
+  input.snapshot.contacts[0].memberships = [{ sequenceId: 'another', status: 'paused' }];
+  assert.equal(run('stage-apollo-enrollment', input).skipped[0].reason, 'other_membership_requires_review');
+  input.snapshot.contacts[0].memberships = [];
+  input.snapshot.contacts.push({ ...input.snapshot.contacts[0], id: 'duplicate' });
+  assert.equal(run('stage-apollo-enrollment', input).skipped[0].reason, 'ambiguous_apollo_contact');
+});
+
+test('Apollo reconciles partial batch results and refuses an unrelated sequence', () => {
+  const membership = (id, sequenceId, status) => ({ id, emailer_campaign_id: sequenceId, status });
+  const receipt = { mode: 'reconcile', sequenceId: 'sequence-1', attemptedContactIds: ['a', 'b', 'c', 'd', 'e'], response: {
+    emailer_campaign: { id: 'sequence-1' }, skipped_contact_ids: { b: 'contact_not_found', d: 'provider_conflict', outside: 'unknown' },
+    contacts: [{ id: 'a', contact_campaign_statuses: [membership('m-a', 'sequence-1', 'paused')] },
+      { id: 'c', contact_campaign_statuses: [membership('m-c', 'other-sequence', 'paused')] },
+      { id: 'd', contact_campaign_statuses: [membership('m-d', 'sequence-1', 'paused')] },
+      { id: 'e', contact_campaign_statuses: [membership('m-e', 'sequence-1', 'active')] }],
+  } };
+  const result = run('stage-apollo-enrollment', receipt);
+  assert.deepEqual(result.outcomes.map(item => item.outcome), ['confirmed', 'skipped', 'unresolved', 'unresolved', 'unresolved']);
+  assert.deepEqual(result.outcomes.slice(2).map(item => item.reason), ['missing_provider_outcome', 'conflicting_provider_response', 'unexpected_membership']);
+  assert.deepEqual(result.unexpectedContactIds, ['outside']);
+  assert.equal(run('stage-apollo-enrollment', { ...receipt, response: null }).metrics.unresolved, 5);
+  run('stage-apollo-enrollment', { ...receipt, sequenceId: 'unrelated' }, /different sequence/);
+});
+
+test('Apollo consumes a frozen outbound runner result and skips a confirmed membership on replay', () => {
+  const { outbound } = fixture('campaign');
+  const input = fixture('apollo-enrollment');
+  input.target.campaignId = outbound.campaign.id;
+  input.outbound = run('prepare-outbound', { ...outbound, campaign: { ...outbound.campaign, holdoutPercent: 0 }, contacts: [
+    { id: 'p1', email: 'ava@alder.example', accountId: 'alder', qualified: true, verified: true, policyEligible: true,
+      fields: { firstName: 'Ava', company: 'Alder', personalization: 'Your team is hiring in RevOps.' }, evidenceRef: 'fixture/alder' },
+  ] });
+  assert.equal(run('stage-apollo-enrollment', input).batches[0].members[0].apolloContactId, 'apollo-1');
+  input.snapshot.contacts[0].memberships.push({ sequenceId: 'sequence-1', status: 'paused' });
+  const replay = run('stage-apollo-enrollment', input);
+  assert.deepEqual(replay.batches, []);
+  assert.equal(replay.skipped[0].reason, 'already_in_target_sequence');
+});
+
+test('HubSpot resolves aliases while surfacing ambiguous identities and wrong primary companies', () => {
+  const input = fixture('hubspot-identities');
+  const result = run('match-hubspot-records', input);
+  assert.deepEqual(result.metrics, { rows: 4, ready: 1, review: 2, unmatched: 1 });
+  const [ready, ambiguous, conflict, unmatched] = result.rows;
+  assert.equal(ready.hubspotContactId, 'contact-1');
+  assert.equal(ready.hubspotCompanyId, 'company-1');
+  assert.deepEqual(ambiguous.candidateContactIds, ['contact-2', 'contact-3']);
+  assert.deepEqual(conflict.reasons, ['primary_company_conflict']);
+  assert.deepEqual(unmatched.reasons, ['contact_unmatched', 'company_unmatched']);
+  run('match-hubspot-records', { ...input, snapshot: { ...input.snapshot, complete: false } }, /complete snapshot/);
+  run('match-hubspot-records', { ...input, portalId: 'unrelated' }, /intended HubSpot portal/);
+});
+
+test('HubSpot blocks writes when multiple source rows touch a contact or a cached ID is stale', () => {
+  const input = fixture('hubspot-identities');
+  input.rows = [input.rows[0], { rowId: 'second', email: 'ava@alder.example', hubspotContactId: 'contact-1' },
+    { rowId: 'stale', email: 'cam@cedar.example', hubspotContactId: 'retired-contact' },
+    { rowId: 'mismatch', email: 'someone-else@cedar.example', hubspotContactId: 'contact-4' }];
+  const result = run('match-hubspot-records', input);
+  assert.deepEqual(result.rows.map(row => row.reasons), [
+    ['repeated_source_contact'], ['repeated_source_contact'], ['contact_id_not_found'], ['contact_id_key_conflict'],
+  ]);
+  assert.equal(result.metrics.ready, 0);
 });

@@ -15,6 +15,8 @@ Tool and workflow review completed December 3, 2026. The first release uses prov
 
 ## How to validate the next increments
 
+The library now includes three workflows for pilot operators. The [Clay benchmark](../.agents/skills/benchmark-clay-waterfalls/SKILL.md) compares paired outcomes with actual Clay data credits and actions. The [Apollo staging skill](../.agents/skills/stage-apollo-enrollment/SKILL.md) prepares a paused enrollment request and interprets per-contact results. The [HubSpot matching skill](../.agents/skills/match-hubspot-records/SKILL.md) checks source identities against primary and secondary identifiers before planning a write. Their references document the export and API fields, and their examples use synthetic data.
+
 1. **Prospecting and enrichment pilot.** Freeze an authorized account cohort and buyer-role taxonomy. Compare a single provider and a waterfall on identical inputs. Measure verified coverage, incremental verified matches, cost per verified contact, and mismatch rate against a reviewed sample. Add a native provider adapter when the export mapping becomes a recurring bottleneck.
 2. **Signal and qualification backtest.** Use historical snapshots captured before outcomes occurred. Compare fit-only and fit-plus-signal cohorts using reviewed event precision and prospective meeting or opportunity creation. Track detection latency and coverage by signal type.
 3. **Outbound pilot.** Freeze account assignments, measure positive replies, meetings and opportunities over a fixed window, and track bounces, complaints, and opt-outs. Record cohort sizes and uncertainty before claiming lift. Validate the sender's suppression and opt-out reconciliation in a test environment.

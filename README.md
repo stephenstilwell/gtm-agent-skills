@@ -11,6 +11,9 @@ A library of executable Agent Skills for prospecting, enrichment, signal detecti
 | [Prepare outbound](.agents/skills/prepare-outbound/SKILL.md) | Drafts, suppression reasons, and account-level holdouts | Positive replies per eligible account and incremental meeting rate |
 | [Plan CRM updates](.agents/skills/plan-crm-updates/SKILL.md) | Reviewed updates for existing CRM records with expected-before values | Applied changes, conflicts, and replay no-ops |
 | [Audit revenue pipeline](.agents/skills/audit-revenue-pipeline/SKILL.md) | Deal exceptions grouped by owner, with exposure by currency | Exception resolution and exposed open pipeline by currency |
+| [Benchmark Clay waterfalls](.agents/skills/benchmark-clay-waterfalls/SKILL.md) | Paired coverage and actual usage comparison from Clay CSV exports | Data credits and actions per verified row |
+| [Stage Apollo enrollment](.agents/skills/stage-apollo-enrollment/SKILL.md) | Paused batch proposals and per-contact enrollment reconciliation | Confirmed enrollments per attempted contact |
+| [Match HubSpot records](.agents/skills/match-hubspot-records/SKILL.md) | Contact and company IDs for Clay or Apollo rows, with identity conflicts flagged | Ready rows and sampled match precision |
 
 ## Run the library
 
@@ -27,6 +30,14 @@ Each runner reads one UTF-8 JSON file and writes a JSON result to stdout. Read t
 
 ```sh
 node .agents/skills/prospect-accounts/scripts/run.mjs examples/prospect.json
+```
+
+Try the provider workflows with the synthetic exports:
+
+```sh
+node .agents/skills/benchmark-clay-waterfalls/scripts/run.mjs examples/clay-waterfall/benchmark.json
+node .agents/skills/stage-apollo-enrollment/scripts/run.mjs examples/apollo-enrollment.json
+node .agents/skills/match-hubspot-records/scripts/run.mjs examples/hubspot-identities.json
 ```
 
 The [Apollo adapter](.agents/skills/prospect-accounts/references/input.md) can collect candidates directly. For other live operations, use the connector or API described by the relevant skill and normalize its response at the boundary. Keep private exports under `private/`, generated reports under `out/`, and secrets in the runtime's credential store. Campaign drafts and CRM plans are reviewable artifacts. Provider sends and updates use separately authorized connectors and the execution steps in each skill.

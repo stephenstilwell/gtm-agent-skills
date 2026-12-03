@@ -1,0 +1,9 @@
+{
+  "cohort": ["lead-01", "lead-02", "lead-03", "lead-04"],
+  "baselineId": "current",
+  "minimumCoverage": 0.75,
+  "variants": [
+    {"id":"current", "csv":"current.csv", "dataCredits":12, "actions":8, "usageRef":"synthetic/current"},
+    {"id":"candidate", "csv":"candidate.csv", "dataCredits":9, "actions":10, "usageRef":"synthetic/candidate"}
+  ]
+}

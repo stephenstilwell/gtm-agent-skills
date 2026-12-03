@@ -1,0 +1,23 @@
+{
+  "portalId":"synthetic-portal",
+  "rows":[
+    {"rowId":"clay-1","email":"AVA@alder.example","companyDomain":"www.alder.example"},
+    {"rowId":"clay-2","email":"duplicate@birch.example","companyDomain":"birch.example"},
+    {"rowId":"apollo-3","email":"cam@cedar.example","companyDomain":"cedar.example","hubspotContactId":"contact-4"},
+    {"rowId":"clay-4","email":"new@elm.example","companyDomain":"elm.example"}
+  ],
+  "snapshot":{
+    "portalId":"synthetic-portal","complete":true,
+    "contacts":[
+      {"id":"contact-1","email":"ava@acquired-alder.example","additionalEmails":["ava@alder.example"],"primaryCompanyId":"company-1"},
+      {"id":"contact-2","email":"duplicate@birch.example","additionalEmails":[],"primaryCompanyId":"company-2"},
+      {"id":"contact-3","email":"other@birch.example","additionalEmails":["duplicate@birch.example"],"primaryCompanyId":"company-2"},
+      {"id":"contact-4","email":"cam@cedar.example","additionalEmails":[],"primaryCompanyId":"company-2"}
+    ],
+    "companies":[
+      {"id":"company-1","domain":"acquired-alder.example","additionalDomains":["alder.example"]},
+      {"id":"company-2","domain":"birch.example","additionalDomains":[]},
+      {"id":"company-3","domain":"cedar.example","additionalDomains":[]}
+    ]
+  }
+}
