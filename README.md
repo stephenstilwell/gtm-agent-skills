@@ -14,6 +14,9 @@ A library of executable Agent Skills for prospecting, enrichment, signal detecti
 | [Benchmark Clay waterfalls](.agents/skills/benchmark-clay-waterfalls/SKILL.md) | Paired coverage and actual usage comparison from Clay CSV exports | Data credits and actions per verified row |
 | [Stage Apollo enrollment](.agents/skills/stage-apollo-enrollment/SKILL.md) | Paused batch proposals and per-contact enrollment reconciliation | Confirmed enrollments per attempted contact |
 | [Match HubSpot records](.agents/skills/match-hubspot-records/SKILL.md) | Contact and company IDs for Clay or Apollo rows, with identity conflicts flagged | Ready rows and sampled match precision |
+| [Backtest buying signals](.agents/skills/backtest-buying-signals/SKILL.md) | Point-in-time comparison of accounts with and without each trigger within an ICP segment | Meetings and opportunities per account |
+| [Trace GTM handoffs](.agents/skills/trace-gtm-handoffs/SKILL.md) | Missing and duplicate receipts, route bypasses, and out-of-route charges | Confirmed routes and unplanned spend |
+| [Preflight outbound activation](.agents/skills/preflight-outbound-activation/SKILL.md) | Current suppression, verification, and mailbox checks | Contacts held by reason and hard bounces per finalized message |
 
 ## Run the library
 
@@ -38,6 +41,14 @@ Try the provider workflows with the synthetic exports:
 node .agents/skills/benchmark-clay-waterfalls/scripts/run.mjs examples/clay-waterfall/benchmark.json
 node .agents/skills/stage-apollo-enrollment/scripts/run.mjs examples/apollo-enrollment.json
 node .agents/skills/match-hubspot-records/scripts/run.mjs examples/hubspot-identities.json
+```
+
+The three [workflows inspired by r/gtmengineering](docs/reddit-workflow-research.md) also run from local fixtures:
+
+```sh
+node .agents/skills/backtest-buying-signals/scripts/run.mjs examples/buying-signal-backtest.json
+node .agents/skills/trace-gtm-handoffs/scripts/run.mjs examples/gtm-handoff-trace.json
+node .agents/skills/preflight-outbound-activation/scripts/run.mjs examples/outbound-activation.json
 ```
 
 The [Apollo adapter](.agents/skills/prospect-accounts/references/input.md) can collect candidates directly. For other live operations, use the connector or API described by the relevant skill and normalize its response at the boundary. Keep private exports under `private/`, generated reports under `out/`, and secrets in the runtime's credential store. Campaign drafts and CRM plans are reviewable artifacts. Provider sends and updates use separately authorized connectors and the execution steps in each skill.

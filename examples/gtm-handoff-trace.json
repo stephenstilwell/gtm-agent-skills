@@ -1,0 +1,27 @@
+{
+  "asOf":"2026-12-03T15:00:00Z",
+  "stages":[
+    {"id":"enrichment","slaMinutes":15,"completeThrough":"2026-12-03T14:55:00Z"},
+    {"id":"crm","slaMinutes":20,"completeThrough":"2026-12-03T14:40:00Z"},
+    {"id":"sequence","slaMinutes":15,"completeThrough":"2026-12-03T14:30:00Z"}
+  ],
+  "rows":[
+    {"id":"finished","startedAt":"2026-12-03T14:00:00Z","route":["enrichment","crm","sequence"]},
+    {"id":"missing-crm","startedAt":"2026-12-03T14:00:00Z","route":["enrichment","crm","sequence"]},
+    {"id":"newer-crm","startedAt":"2026-12-03T14:20:00Z","route":["enrichment","crm"]},
+    {"id":"excluded","startedAt":"2026-12-03T14:00:00Z","route":[]}
+  ],
+  "receipts":[
+    {"rowId":"finished","stage":"enrichment","receiptId":"e1","status":"confirmed","at":"2026-12-03T14:05:00Z"},
+    {"rowId":"finished","stage":"crm","receiptId":"c1","status":"confirmed","at":"2026-12-03T14:15:00Z"},
+    {"rowId":"finished","stage":"sequence","receiptId":"s1","status":"confirmed","at":"2026-12-03T14:40:00Z"},
+    {"rowId":"missing-crm","stage":"enrichment","receiptId":"e2","status":"confirmed","at":"2026-12-03T14:03:00Z"},
+    {"rowId":"newer-crm","stage":"enrichment","receiptId":"e3","status":"confirmed","at":"2026-12-03T14:30:00Z"},
+    {"rowId":"excluded","stage":"enrichment","receiptId":"e4","status":"confirmed","at":"2026-12-03T14:05:00Z"}
+  ],
+  "charges":[
+    {"id":"charge-1","rowId":"finished","stage":"enrichment","amount":3,"unit":"clay_data_credit","at":"2026-12-03T14:05:00Z"},
+    {"id":"charge-2","rowId":"excluded","stage":"enrichment","amount":5,"unit":"clay_data_credit","at":"2026-12-03T14:05:00Z"},
+    {"id":"charge-3","rowId":"unknown","stage":"enrichment","amount":11,"unit":"USD_minor","at":"2026-12-03T14:05:00Z"}
+  ]
+}

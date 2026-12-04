@@ -1,0 +1,34 @@
+{
+  "asOf":"2026-12-03T15:00:00Z",
+  "policy":{"maxVerificationAgeHours":72,"maxSnapshotAgeMinutes":20,"historyDays":7,"settleHours":24,"minFinalizedMessages":2,"maxHardBounceRate":0.05},
+  "outbound":{
+    "campaignId":"pilot",
+    "assignments":[{"accountId":"alder","group":"treatment"},{"accountId":"birch","group":"treatment"},{"accountId":"cedar","group":"treatment"},{"accountId":"elm","group":"holdout"},{"accountId":"fir","group":"treatment"}],
+    "drafts":[
+      {"contactId":"p1","accountId":"alder","email":"ava@alder.example","mailboxId":"sender-1"},
+      {"contactId":"p2","accountId":"birch","email":"bo@birch.example","mailboxId":"sender-1"},
+      {"contactId":"p3","accountId":"cedar","email":"cam@cedar.example","mailboxId":"sender-2"},
+      {"contactId":"p4","accountId":"elm","email":"dee@elm.example","mailboxId":"sender-1"},
+      {"contactId":"p5","accountId":"fir","email":"eve@fir.example","mailboxId":"sender-1"}
+    ]
+  },
+  "suppression":{"observedAt":"2026-12-03T14:50:00Z","accountIds":[],"contactIds":[],"emails":["eve@fir.example"]},
+  "verifications":[
+    {"email":"ava@alder.example","observedAt":"2026-12-03T14:30:00Z","status":"verified","sourceRef":"verify-1"},
+    {"email":"bo@birch.example","observedAt":"2026-11-28T12:00:00Z","status":"verified","sourceRef":"verify-2"},
+    {"email":"cam@cedar.example","observedAt":"2026-12-03T14:30:00Z","status":"verified","sourceRef":"verify-3"},
+    {"email":"dee@elm.example","observedAt":"2026-12-03T14:30:00Z","status":"verified","sourceRef":"verify-4"},
+    {"email":"eve@fir.example","observedAt":"2026-12-03T14:30:00Z","status":"verified","sourceRef":"verify-5"}
+  ],
+  "mailboxes":[
+    {"id":"sender-1","observedAt":"2026-12-03T14:50:00Z","senderApproved":true,"sourceRef":"review-1","historyFrom":"2026-11-26T15:00:00Z","historyThrough":"2026-12-03T14:30:00Z"},
+    {"id":"sender-2","observedAt":"2026-12-03T14:50:00Z","senderApproved":true,"sourceRef":"review-2","historyFrom":"2026-11-26T15:00:00Z","historyThrough":"2026-12-03T14:30:00Z"}
+  ],
+  "messages":[
+    {"id":"m1","mailboxId":"sender-1","sentAt":"2026-11-28T14:00:00Z","status":"delivered"},
+    {"id":"m2","mailboxId":"sender-1","sentAt":"2026-11-29T14:00:00Z","status":"delivered"},
+    {"id":"m3","mailboxId":"sender-2","sentAt":"2026-11-28T14:00:00Z","status":"hard_bounce"},
+    {"id":"m4","mailboxId":"sender-2","sentAt":"2026-11-29T14:00:00Z","status":"delivered"},
+    {"id":"m5","mailboxId":"sender-1","sentAt":"2026-12-03T13:00:00Z","status":"unresolved"}
+  ]
+}

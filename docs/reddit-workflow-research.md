@@ -1,0 +1,34 @@
+# What r/gtmengineering operators are trying to fix
+
+Reviewed December 3, 2026. I screened the subreddit’s main, new, and top-of-year listings and searched within it for workflows, intent, verification, and cost. The table below records 15 distinct threads selected for specific operating problems. Each thread receives one tag per problem discussed in the post or a substantive reply. The sample is purposive and search-indexed. Counts describe this sample and anecdotes about performance remain unverified. [Subreddit](https://www.reddit.com/r/gtmengineering/) · [New](https://www.reddit.com/r/gtmengineering/new/) · [Top of year](https://www.reddit.com/r/gtmengineering/top/?t=year)
+
+## What to build
+
+| Theme | Threads | What operators asked for | Library response |
+| --- | ---: | --- | --- |
+| Signals and relevance | 10 | Find offer-specific triggers, inspect why a signal matters, and check whether it preceded meetings or opportunities. | [Backtest buying signals](../.agents/skills/backtest-buying-signals/SKILL.md) compares covered accounts within the same ICP segment and uses signal capture dates to prevent look-ahead. Use [detect account signals](../.agents/skills/detect-account-signals/SKILL.md) for evidence and freshness and [prepare outbound](../.agents/skills/prepare-outbound/SKILL.md) for copy review. |
+| Workflow reliability | 10 | Prove a lead hit HubSpot or the sequencer, see where it stopped, and handle retries without duplicate effects. | [Trace GTM handoffs](../.agents/skills/trace-gtm-handoffs/SKILL.md) reconciles destination receipts, route order, and the completeness of each export. |
+| Enrichment and tool costs | 6 | Catch expensive work on excluded rows, isolate the cost of an enrichment variant, and compare cost with verified yield. | The handoff tracer attributes out-of-route spend. [Benchmark Clay waterfalls](../.agents/skills/benchmark-clay-waterfalls/SKILL.md) compares credits and actions with verified yield. [Enrich contacts](../.agents/skills/enrich-contacts/SKILL.md) bounds the next lookup queue. |
+| Verification and deliverability | 5 | Recheck aged contact data near activation and see when sender issues explain poor campaign results. | [Preflight outbound activation](../.agents/skills/preflight-outbound-activation/SKILL.md) evaluates current verification, suppressions, and per-mailbox history before activation. |
+
+For a first pilot, replay one Clay or Apollo export through n8n and reconcile it against HubSpot and sequencer receipts. Check whether known missing and duplicated effects surface, how much spend happened outside approved routes, and how much investigation time the report saves. Separately, run the signal and sender checks on a historical cohort with known outcomes before using them to change a live campaign.
+
+## Thread ledger
+
+| Discussion | Tags | Observed request or pain |
+| --- | --- | --- |
+| [What breaks at outbound scale](https://www.reddit.com/r/gtmengineering/comments/1vujfz6/whats_still_not_solved_in_outbound_at_scale/) | Signals, workflow, costs, delivery | Teams reconcile contact states manually across sourcing, enrichment, CRM, and sending. Replies question generic triggers and Clay's cost to operate. |
+| [Workflow glue](https://www.reddit.com/r/gtmengineering/comments/1xpjzks/a_lot_of_gtm_engineering_is_just_workflow_glue_is/) | Signals, workflow, costs | Owners need a feedback loop for whether signals predict outcomes and rules to stop expensive work on unqualified rows. |
+| [Lean pre-seed stack](https://www.reddit.com/r/gtmengineering/comments/1xx5mfg/lean_gtm_stack_for_a_preseed_startup_where_does/) | Signals, workflow, costs, delivery | Practitioners discuss time spent wiring tools, subscription overhead, re-verification near send time, and timing signals that decay. |
+| [Projects shipped in 90 days](https://www.reddit.com/r/gtmengineering/comments/1xgjpja/gtm_engineer_update_what_i_shipped_in_the_last_90/) | Signals, workflow | Practitioners want narrower technographic evidence and report broken enrichment and n8n flows as concrete work. |
+| [Volume and relevance](https://www.reddit.com/r/gtmengineering/comments/1xfeu47/is_volume_still_the_bottleneck_in_outbound_or_did/) | Signals, delivery | Readers discuss account history, generic funding or hiring triggers, and measuring bounces across sending domains and inboxes. |
+| [Building the outbound stack](https://www.reddit.com/r/gtmengineering/comments/1tlfmmt/building_your_gtm_stack_and_outbound_flow_from/) | Signals, workflow, delivery | Operators discuss intent-driven routing, under-maintained enrichment work, and bad addresses undermining results. |
+| [Signal-to-pipeline systems](https://www.reddit.com/r/gtmengineering/comments/1sinhsx/real_gtm_isnt_a_channel_guide_its_a_signal_to/) | Signals, workflow | The discussion ties triggering signals to operational follow-through, routing SLAs, and reviewing actual pipeline. |
+| [Signals that turned out to be noise](https://www.reddit.com/r/gtmengineering/comments/1xud3xm/what_is_one_signal_in_your_enrichment_stack_that/) | Signals | Operators want to compare outcomes against similar unflagged accounts and identify broadly distributed signals with little lift. |
+| [Which market signals work](https://www.reddit.com/r/gtmengineering/comments/1sjhxck/which_market_signals_work_for_b2b_gtm/) | Signals | Relevance varies by motion and vertical, including regulatory changes and role-specific hiring. |
+| [Buyer intent tools](https://www.reddit.com/r/gtmengineering/comments/1rexi3c/buyer_intent_tools_feel_crowded_but_still_kinda/) | Signals, costs | Operators want exact events, rationale, confidence, and historical conversion evidence before paying for intent. |
+| [Personal projects and client workflows](https://www.reddit.com/r/gtmengineering/comments/1y8ttc3/built_some_gtme_projects_on_my_own_how_do_i/) | Workflow | A project detects a reported-success n8n execution whose lead never reached HubSpot. |
+| [Waterfall credit usage](https://www.reddit.com/r/gtmengineering/comments/1pvzp3p/waterfall_enrichments_costs_more_credits/) | Costs | The operator asks why a waterfall appears to consume more credits. |
+| [Replacing a Clay workflow](https://www.reddit.com/r/gtmengineering/comments/1sf8l0x/i_stopped_using_clay_and_built_our_entire_gtm/) | Workflow, costs | Cost variation across enrichment runs and partial runs after a provider timeout motivate a rewrite. |
+| [Outbound pipeline review](https://www.reddit.com/r/gtmengineering/comments/1unylco/my_endtoend_outbound_pipeline_as_a_gtm_engineer/) | Workflow, delivery | The author asks where to re-verify and how to close a manual reply-to-CRM feedback loop. |
+| [Agent and deterministic automation](https://www.reddit.com/r/gtmengineering/comments/1v9r151/i_replaced_my_agent_automation_with_a_real/) | Workflow | The thread discusses replacing judgment-heavy automation with a repeatable workflow for known operations. |

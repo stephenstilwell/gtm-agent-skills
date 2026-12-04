@@ -1,0 +1,29 @@
+{
+  "asOf":"2026-10-01","evaluatedOn":"2026-11-30","outcomeDays":30,"minAccountsPerGroup":2,
+  "signals":[{"id":"hiring","lookbackDays":30},{"id":"funding","lookbackDays":45}],
+  "accounts":[
+    {"id":"alder","segment":"mid-market","coveredSignals":["hiring","funding"],"outcomesThrough":"2026-11-01"},
+    {"id":"birch","segment":"mid-market","coveredSignals":["hiring","funding"],"outcomesThrough":"2026-11-01"},
+    {"id":"cedar","segment":"mid-market","coveredSignals":["hiring","funding"],"outcomesThrough":"2026-11-01"},
+    {"id":"dogwood","segment":"mid-market","coveredSignals":["hiring","funding"],"outcomesThrough":"2026-11-01"},
+    {"id":"elm","segment":"mid-market","coveredSignals":[],"outcomesThrough":"2026-11-01"},
+    {"id":"fir","segment":"mid-market","coveredSignals":["hiring","funding"],"outcomesThrough":"2026-10-20"}
+  ],
+  "observations":[
+    {"accountId":"alder","signalId":"hiring","happenedOn":"2026-09-29","observedOn":"2026-09-30"},
+    {"accountId":"birch","signalId":"hiring","happenedOn":"2026-09-29","observedOn":"2026-10-02"},
+    {"accountId":"cedar","signalId":"hiring","happenedOn":"2026-10-01","observedOn":"2026-10-01"},
+    {"accountId":"dogwood","signalId":"hiring","happenedOn":"2026-08-31","observedOn":"2026-09-01"},
+    {"accountId":"alder","signalId":"funding","happenedOn":"2026-09-10","observedOn":"2026-09-12"},
+    {"accountId":"elm","signalId":"hiring","happenedOn":"2026-09-28","observedOn":"2026-09-28"}
+  ],
+  "outcomes":[
+    {"accountId":"alder","kind":"meeting","happenedOn":"2026-10-02"},
+    {"accountId":"alder","kind":"meeting","happenedOn":"2026-10-03"},
+    {"accountId":"alder","kind":"opportunity","happenedOn":"2026-10-31"},
+    {"accountId":"cedar","kind":"meeting","happenedOn":"2026-10-10"},
+    {"accountId":"birch","kind":"meeting","happenedOn":"2026-10-18"},
+    {"accountId":"dogwood","kind":"opportunity","happenedOn":"2026-11-02"},
+    {"accountId":"dogwood","kind":"meeting","happenedOn":"2026-10-01"}
+  ]
+}

@@ -33,7 +33,7 @@ function run(skill, input, failure, files = {}) {
 
 test('skills are discoverable and their local references exist', () => {
   const folders = readdirSync(scripts, { withFileTypes: true }).filter(item => item.isDirectory());
-  assert.ok(folders.length >= 10);
+  assert.ok(folders.length >= 13);
   for (const { name } of folders) {
     const directory = new URL(`${name}/`, scripts);
     const skill = readFileSync(new URL('SKILL.md', directory), 'utf8').replace(/\r\n/g, '\n');
@@ -291,4 +291,82 @@ test('HubSpot blocks writes when multiple source rows touch a contact or a cache
     ['repeated_source_contact'], ['repeated_source_contact'], ['contact_id_not_found'], ['contact_id_key_conflict'],
   ]);
   assert.equal(result.metrics.ready, 0);
+});
+
+test('handoff tracing separates missing receipts from incomplete exports and totals spend by unit', () => {
+  const result = run('trace-gtm-handoffs', fixture('gtm-handoff-trace'));
+  const [finished, missing, incomplete, excluded] = result.rows;
+  assert.equal(finished.firstIssueStage, null);
+  assert.equal(finished.steps[2].late, true);
+  assert.deepEqual(missing.steps.map(step => step.outcome), ['confirmed', 'missing_receipt', 'blocked_by_upstream']);
+  assert.equal(incomplete.steps[1].outcome, 'incomplete_snapshot');
+  assert.deepEqual(excluded.steps, []);
+  assert.deepEqual(result.metrics, { plannedRows: 3, completedRows: 1, excludedRows: 1, unexpectedReceipts: 1, sharedReceipts: 0 });
+  assert.deepEqual(result.charges.totalsByUnit, {
+    clay_data_credit: { planned: 3, unplanned: 5, unattributed: 0 }, USD_minor: { planned: 0, unplanned: 0, unattributed: 11 },
+  });
+});
+
+test('handoff tracing flags bypasses and shared identities while deduplicating repeated observations', () => {
+  const input = fixture('gtm-handoff-trace');
+  input.receipts.push({ ...input.receipts[0] },
+    { rowId: 'missing-crm', stage: 'sequence', status: 'confirmed', receiptId: 'premature', at: '2026-12-03T14:30:00Z' },
+    { rowId: 'missing-crm', stage: 'crm', status: 'confirmed', receiptId: 'future', at: '2026-12-03T15:30:00Z' },
+    { ...input.receipts[1], rowId: 'newer-crm', at: '2026-12-03T14:35:00Z' },
+    { ...input.receipts[2], receiptId: 's2' });
+  const result = run('trace-gtm-handoffs', input);
+  assert.equal(result.rows[0].steps[0].duplicate, false);
+  assert.equal(result.rows[0].steps[1].sharedReceipt, true);
+  assert.equal(result.rows[0].steps[2].duplicate, true);
+  assert.equal(result.rows[1].steps[1].outcome, 'missing_receipt');
+  assert.equal(result.rows[1].steps[2].outcome, 'confirmed_without_prerequisite');
+  assert.deepEqual(result.sharedReceipts[0].rowIds, ['finished', 'newer-crm']);
+});
+
+test('signal backtests use only observed signals, mature outcomes, and covered accounts', () => {
+  const result = run('backtest-buying-signals', fixture('buying-signal-backtest'));
+  const [hiring, funding] = result.signals.map(signal => signal.segments[0]);
+  assert.equal(result.outcomeThrough, '2026-10-31');
+  assert.deepEqual(hiring.withSignal, { accounts: 2, meeting: 2, opportunity: 1 });
+  assert.deepEqual(hiring.withoutSignal, { accounts: 2, meeting: 1, opportunity: 0 });
+  assert.deepEqual(hiring.excluded, { incompleteOutcomes: 1, incompleteSignalCoverage: 1 });
+  assert.deepEqual(hiring.outcomes.meeting, { signalRate: 1, baselineRate: 0.5, differencePercentagePoints: 50, relativeLift: 1 });
+  assert.equal(hiring.outcomes.opportunity.relativeLift, null);
+  assert.equal(funding.comparable, false);
+  assert.equal(funding.outcomes.meeting.differencePercentagePoints, null);
+});
+
+test('signal backtests exclude immature global cohorts and reject reversed observation dates', () => {
+  const input = fixture('buying-signal-backtest');
+  const immature = run('backtest-buying-signals', { ...input, evaluatedOn: '2026-10-30' });
+  const result = immature.signals[0].segments[0];
+  assert.equal(result.withSignal.accounts, 0);
+  assert.equal(result.excluded.incompleteOutcomes, 6);
+  input.observations[0].observedOn = '2026-09-28';
+  run('backtest-buying-signals', input, /Invalid signal observation/);
+});
+
+test('activation preflight holds stale verification, failed sender health, and recent opt-outs', () => {
+  const input = fixture('outbound-activation');
+  const result = run('preflight-outbound-activation', input);
+  assert.deepEqual(result.ready.map(row => row.contactId), ['p1']);
+  assert.deepEqual(result.held.map(row => row.reasons), [['verification_stale'], ['mailbox_on_hold'], ['holdout'], ['suppressed']]);
+  assert.deepEqual(result.mailboxes.map(report => report.finalized), [2, 2]);
+  assert.equal(result.mailboxes[1].hardBounceRate, 0.5);
+  assert.deepEqual(result.mailboxes[1].reasons, ['hard_bounce_rate_exceeded']);
+  assert.equal(result.mailboxes[0].unresolved, 0);
+});
+
+test('activation preflight requires a fresh suppression snapshot and fails closed on conflicting verifier results', () => {
+  const input = fixture('outbound-activation');
+  input.verifications.push({ ...input.verifications[0], status: 'catch_all' },
+    { ...input.verifications[1], observedAt: '2026-12-03T15:10:00Z' });
+  input.messages[0].status = 'unresolved';
+  const result = run('preflight-outbound-activation', input);
+  assert.deepEqual(result.held[0].reasons, ['verification_unconfirmed', 'mailbox_on_hold']);
+  assert.deepEqual(result.held[1].reasons, ['verification_stale', 'mailbox_on_hold']);
+  assert.deepEqual(result.mailboxes[0].reasons, ['unresolved_message_history', 'insufficient_mailbox_sample']);
+  assert.deepEqual(result.ready, []);
+  input.suppression.observedAt = '2026-12-03T14:30:00Z';
+  run('preflight-outbound-activation', input, /Current suppression snapshot required/);
 });
