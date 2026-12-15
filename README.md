@@ -54,3 +54,11 @@ node .agents/skills/preflight-outbound-activation/scripts/run.mjs examples/outbo
 The [Apollo adapter](.agents/skills/prospect-accounts/references/input.md) can collect candidates directly. For other live operations, use the connector or API described by the relevant skill and normalize its response at the boundary. Keep private exports under `private/`, generated reports under `out/`, and secrets in the runtime's credential store. Campaign drafts and CRM plans are reviewable artifacts. Provider sends and updates use separately authorized connectors and the execution steps in each skill.
 
 See [research and roadmap](docs/research.md) for the tool survey and proposed live pilots, and [contributing](CONTRIBUTING.md) for packaging, contracts, and verification. MIT licensed.
+
+---
+
+**Built by Stephen Stilwell**
+
+GTM Engineering · Product Storytelling · Commercial Systems
+
+[Website](https://stephenstilwell.com/) · [LinkedIn](https://www.linkedin.com/in/stilwellstephen/) · [GitHub](https://github.com/stephenstilwell) · [GTM Workbench](https://gtm-workbench-beta.vercel.app/)
