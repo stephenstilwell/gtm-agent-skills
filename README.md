@@ -1,5 +1,9 @@
 # GTM Agent Skills
 
+**[Browse and install the free skills](https://gtm-agent-skills-nu.vercel.app/)** · [Download all 13 skills as a ZIP](https://gtm-agent-skills-nu.vercel.app/downloads/all.zip)
+
+Choose Codex or Claude Code, then install one skill or the full library. In supported browsers, select your project root and grant write access. The browser installer skips existing skill folders. You can also download a ZIP or copy a terminal command.
+
 A library of executable Agent Skills for prospecting, enrichment, signal detection, qualification, outbound campaigns, CRM automation, and revenue operations. Each skill ships as a portable directory containing a `SKILL.md` entry point and a Node.js runner. Use a single skill on an existing export or chain the stages for a campaign.
 
 | Skill | Deliverable | Outcome to measure |
